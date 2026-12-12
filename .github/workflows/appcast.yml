@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   deploy-appcast:
-    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || 'macos-latest' }}
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || 'xcode-27' }}
     # Longest successful run is 13 minutes, so this caps a stall without
     # threatening a slow release-history download.
     timeout-minutes: 15
