@@ -113,7 +113,7 @@ SPARKLE_UPDATES_DIR="${UPDATES_DIRECTORY}" \
 
 (
     cd "${WORKER_DIRECTORY}"
-    npm install --no-save --package-lock=false wrangler@4.123.0
+    npm ci
 )
 
 KEY_PATH="$(mktemp "${RUNNER_TEMP}/fancurve-sparkle-key.XXXXXX")"
