@@ -1,5 +1,14 @@
 version: 2
 updates:
+  - package-ecosystem: "npm"
+    directory: "/deploy/appcast-worker"
+    schedule:
+      interval: "cron"
+      cronjob: "0 6 * * *"
+      timezone: "America/Los_Angeles"
+    open-pull-requests-limit: 10
+    reviewers:
+      - "agoodkind"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
