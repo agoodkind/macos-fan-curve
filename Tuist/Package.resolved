@@ -1,5 +1,5 @@
 {
-  "originHash" : "d46d5efee7527b12d8ec3ad4daf2e7ad68e729d875529dd73db06a8dbeef7ce6",
+  "originHash" : "6f2ae120d4a34cf6fbbd370e67eb15ae7c14f063b6cd8537aa600dcc303ca30e",
   "pins" : [
     {
       "identity" : "cwlcatchexception",
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/agoodkind/macos-smc-fan.git",
       "state" : {
-        "revision" : "cec51150b57155bf626dafabcedf3df67ebc8cad",
-        "version" : "0.4.4"
+        "revision" : "1f46fce2d4317db86872a36709d6ce9760368b1b",
+        "version" : "0.5.0"
       }
     },
     {
