@@ -46,7 +46,7 @@ make run
 
 ## Contributing
 
-Bug reports and pull requests are welcome. Run `make verify` before opening a PR. If your change touches the fan control loop, read `AGENTS.md` first. It documents the runtime semantics that must be preserved.
+Bug reports and pull requests are welcome. Run `make verify-app` before opening a PR. Read [AGENTS.md](AGENTS.md) before changing the fan control loop.
 
 ### Sharing thermal profiles
 
