@@ -2,10 +2,28 @@ name: Deploy Appcast
 
 on:
   pull_request:
+  workflow_call:
+    inputs:
+      release_tag:
+        required: true
+        type: string
+      release_track:
+        required: true
+        type: string
+      source_sha:
+        required: true
+        type: string
+    secrets:
+      SPARKLE_PRIVATE_ED_KEY:
+        required: true
+      CLOUDFLARE_API_TOKEN:
+        required: true
+      CLOUDFLARE_ACCOUNT_ID:
+        required: true
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Exact release tag whose appcast deployment should be retried
+        description: Exact release tag for the appcast retry
         required: true
         type: string
       release_track:
@@ -21,23 +39,24 @@ env:
   GH_TOKEN: ${{ github.token }}
 
 concurrency:
-  group: ${{ github.event_name == 'workflow_dispatch' && format('release-{0}', github.repository) || format('appcast-check-{0}', github.ref) }}
+  group: ${{ github.event_name != 'pull_request' && format('release-{0}', github.repository) || format('appcast-check-{0}', github.ref) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   deploy-appcast:
     runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || 'xcode-27' }}
-    # Longest successful run is 13 minutes, so this caps a stall without
-    # threatening a slow release-history download.
+    # The longest successful run took 13 minutes.
     timeout-minutes: 15
     permissions:
       contents: read
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.source_sha || github.sha }}
 
       - uses: agoodkind/swift-makefile/.github/actions/setup-build-env@main
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name != 'pull_request'
         with:
           xcode-version: ${{ env.XCODE_VERSION }}
           github-token: ${{ github.token }}
@@ -47,7 +66,7 @@ jobs:
           node-version: "22"
 
       - name: Deploy appcast worker
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name != 'pull_request'
         env:
           GH_REPOSITORY: ${{ github.repository }}
           RELEASE_TAG: ${{ inputs.release_tag }}
@@ -66,7 +85,7 @@ jobs:
           ./node_modules/.bin/wrangler deploy --dry-run --config wrangler.toml
 
       - uses: actions/upload-artifact@v7
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name != 'pull_request'
         with:
           name: appcast-${{ inputs.release_track }}
           path: build/sparkle-updates/appcast.xml
