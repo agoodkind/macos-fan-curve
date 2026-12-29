@@ -1,4 +1,11 @@
 #!/usr/bin/env swift
+//
+//  main.swift
+//  RewriteAppcastURLs
+//
+//  Created by Alexander Goodkind <alex@goodkind.io> on 2026-12-27.
+//  Copyright © 2026, all rights reserved.
+//
 
 import Foundation
 
@@ -23,7 +30,8 @@ func assetTags(from mappingURL: URL) throws -> [String: String] {
 
   for line in contents.split(whereSeparator: \.isNewline) {
     let fields = line.split(separator: "\t", maxSplits: 1).map(String.init)
-    guard fields.count == 2 else {
+    let columnCount = 2
+    guard fields.count == columnCount else {
       throw Failure(
         description: "RewriteAppcastURLs: invalid mapping line \(line)"
       )
@@ -59,7 +67,8 @@ func releaseAssetURL(
   assetName: String
 ) throws -> String {
   let repositoryParts = repository.split(separator: "/", omittingEmptySubsequences: false)
-  guard repositoryParts.count == 2 else {
+  let componentCount = 2
+  guard repositoryParts.count == componentCount else {
     throw Failure(
       description: "RewriteAppcastURLs: repository must use owner/name"
     )
@@ -101,6 +110,12 @@ func rewriteAppcast(
       )
     }
 
+    guard let signature = enclosure.attribute(forName: "sparkle:edSignature")?.stringValue,
+      !signature.isEmpty
+    else {
+      throw Failure(
+        description: "Sparkle did not sign \(assetName). Check that the signing keys match.")
+    }
     urlAttribute.stringValue = try releaseAssetURL(
       repository: repository,
       releaseTag: releaseTag,

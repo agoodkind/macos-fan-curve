@@ -94,9 +94,7 @@ run_ui_tests() {
         return 1
     fi
 
-    Scripts/ValidateFanCurveUITestAgentSession.swift \
-        "$UI_TEST_CANONICAL_APP_PATH" \
-        "$UI_TEST_SESSION_PATH"
+    Scripts/ValidateFanCurveUITestAgentSession/main.swift "$UI_TEST_CANONICAL_APP_PATH" "$UI_TEST_SESSION_PATH"
 
     CODE_SIGN_IDENTITY="$CODE_SIGN_IDENTITY" \
         DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM" \

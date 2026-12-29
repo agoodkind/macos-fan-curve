@@ -16,6 +16,7 @@ permissions:
   # cannot hold a permission the caller withheld.
   checks: write
   statuses: write
+  id-token: write
 
 jobs:
   # The caller job id is the middle segment of every reusable-workflow status
@@ -24,17 +25,11 @@ jobs:
     uses: agoodkind/swift-makefile/.github/workflows/_ci.yml@main
     with:
       setup-target: install-dependencies
+      brew-packages: ccache
       import-signing-cert: true
-      # The identity and team come from repository variables, so rotating a
-      # certificate or moving teams is one settings edit rather than a commit in
-      # every repository. Each certificate keeps its own variable because a
-      # release signs Developer ID while an unregistered CI runner signs Apple
-      # Distribution, and one shared slot for both was a defect once already.
       signing-identity-name: ${{ vars.APPLE_DEVELOPER_ID_IDENTITY }}
       apple-team-id: ${{ vars.APPLE_TEAM_ID }}
-      # Run the signed release stages inside Verify on the machine whose
-      # compilation cache the verify build just filled, so a pull request takes
-      # one macOS slot for the whole signed pipeline.
+      # Verify reuses the build machine and its compiler cache for the signed release.
       release-dry-run: true
       notarize-pattern: "*.dmg"
     secrets: inherit

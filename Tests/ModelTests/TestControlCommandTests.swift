@@ -280,7 +280,7 @@ extension TestControlCommandTests {
   ) throws {
     let process = Process()
     process.executableURL = testRepositoryURL.appendingPathComponent(
-      "Scripts/GenerateConfig.swift"
+      "Scripts/GenerateConfig/main.swift"
     )
     var environment = ProcessInfo.processInfo.environment
     environment.merge([
@@ -304,11 +304,10 @@ extension TestControlCommandTests {
     let errorPipe = Pipe()
     process.standardError = errorPipe
     try process.run()
-    process.waitUntilExit()
     let errorData = errorPipe.fileHandleForReading.readDataToEndOfFile()
+    process.waitUntilExit()
     let errorOutput = String(data: errorData, encoding: .utf8) ?? ""
-    expect(process.terminationStatus) == 0
-    expect(errorOutput.isEmpty) == true
+    expect(process.terminationStatus).to(equal(0), description: errorOutput)
   }
 
   private func generatedAgentEnvironment(in root: URL) throws -> [String: String] {

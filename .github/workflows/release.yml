@@ -14,19 +14,6 @@ on:
         options:
           - stable
           - prerelease
-      candidate_tag:
-        description: Published pre-release tag to promote
-        required: false
-        type: string
-      source_sha:
-        description: Emergency source commit
-        required: false
-        type: string
-      allow_source_sha:
-        description: Acknowledge an emergency source commit
-        required: true
-        default: false
-        type: boolean
 
 # The caller must grant every permission the called workflow's jobs request.
 permissions:
@@ -40,12 +27,9 @@ jobs:
   release:
     uses: agoodkind/swift-makefile/.github/workflows/_release.yml@main
     with:
+      brew-packages: ccache
       release-track: ${{ github.event_name == 'workflow_dispatch' && inputs.release_track || '' }}
       release-on-merge: stable
-      candidate-tag: ${{ inputs.candidate_tag || '' }}
-      candidate-asset-pattern: "FanCurve-*.dmg"
-      source-sha: ${{ inputs.source_sha || '' }}
-      allow-source-sha: ${{ inputs.allow_source_sha || false }}
       signing-identity-name: ${{ vars.APPLE_DEVELOPER_ID_IDENTITY }}
       apple-team-id: ${{ vars.APPLE_TEAM_ID }}
       notarize-pattern: "*.dmg"
@@ -53,13 +37,6 @@ jobs:
       smoke-asset: "FanCurve-__ARTIFACT_VERSION__.dmg"
       smoke-binary: "FanCurve"
       post-publish-timeout-minutes: 15
-      post-publish-node-version: "22"
-      post-publish-command: >-
-        SPARKLE_PRIVATE_KEY="${POST_PUBLISH_SECRET_1}"
-        CLOUDFLARE_API_TOKEN="${POST_PUBLISH_SECRET_2}"
-        CLOUDFLARE_ACCOUNT_ID="${POST_PUBLISH_SECRET_3}"
-        DRY_RUN=false
-        Scripts/deploy-appcast.sh
     secrets:
       APPLE_DEVELOPER_ID_P12_BASE64: ${{ secrets.APPLE_DEVELOPER_ID_P12_BASE64 }}
       APPLE_DEVELOPER_ID_P12_PASSWORD: ${{ secrets.APPLE_DEVELOPER_ID_P12_PASSWORD }}
@@ -67,6 +44,19 @@ jobs:
       APPLE_NOTARY_KEY_ID: ${{ secrets.APPLE_NOTARY_KEY_ID }}
       APPLE_NOTARY_ISSUER_ID: ${{ secrets.APPLE_NOTARY_ISSUER_ID }}
       LOCAL_POOL_CAPACITY_TOKEN: ${{ secrets.LOCAL_POOL_CAPACITY_TOKEN }}
-      POST_PUBLISH_SECRET_1: ${{ secrets.SPARKLE_PRIVATE_ED_KEY }}
-      POST_PUBLISH_SECRET_2: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      POST_PUBLISH_SECRET_3: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CAS_AUTH_TOKEN: ${{ secrets.CAS_AUTH_TOKEN }}
+
+  deploy-appcast:
+    needs: release
+    if: needs.release.outputs.release-tag != ''
+    permissions:
+      contents: read
+    uses: ./.github/workflows/appcast.yml
+    with:
+      release_tag: ${{ needs.release.outputs.release-tag }}
+      release_track: ${{ needs.release.outputs.release-track }}
+      source_sha: ${{ needs.release.outputs.source-sha }}
+    secrets:
+      SPARKLE_PRIVATE_ED_KEY: ${{ secrets.SPARKLE_PRIVATE_ED_KEY }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
