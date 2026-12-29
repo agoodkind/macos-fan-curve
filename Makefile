@@ -27,13 +27,17 @@ SHARED_SUITE_ID ?= $(BUNDLE_ID_PREFIX).fancurve.shared
 DMG_NAME = $(APP_NAME)-$(CONFIGURATION)
 RELEASE_TRACK ?= stable
 ARTIFACT_VERSION ?= Release
+ifeq ($(filter release-meta,$(MAKECMDGOALS)),)
 MARKETING_VERSION ?= 0.0.0
 CURRENT_PROJECT_VERSION ?= 0
+endif
 SPARKLE_APPCAST_FEED_PATH = $(if $(filter prerelease,$(RELEASE_TRACK)),prerelease/appcast.xml,appcast.xml)
 SPARKLE_FEED_URL = https://goodkind.io/fancurve/$(SPARKLE_APPCAST_FEED_PATH)
 # Sparkle rejects signatures if the public key includes extra whitespace.
 SPARKLE_PUBLIC_ED_KEY ?= $(shell cat Config/sparkle.pub)
+ifeq ($(filter release-meta,$(MAKECMDGOALS)),)
 RELEASE_TAG ?= $(CURRENT_PROJECT_VERSION)-$(shell git rev-parse --short HEAD)
+endif
 GH_REPOSITORY ?= agoodkind/macos-fan-curve
 # The DMG signs with the same identity as the app unless overridden.
 DMG_SIGN_IDENTITY ?= $(CODE_SIGN_IDENTITY)
@@ -61,8 +65,6 @@ export BUILD_DIR PRODUCTS_DIR DMG_VOLUME_NAME DMG_SIGN_IDENTITY DMG_PATH RELEASE
 export SPARKLE_UPDATES_DIR GH_REPOSITORY CONFIGURATION
 
 FANCURVE_DEV := Scripts/fan-curve-dev/main.swift
-SWIFT_MK_BASE_URL := https://raw.githubusercontent.com/agoodkind/swift-makefile/agoodkind/engine-in-binary
-SWIFT_MK_RELEASE_TAG := 26.12.29-pre.202612290005+4612d52
 SWIFT_MK_REQUIRED_SETTINGS := DEVELOPMENT_TEAM CODE_SIGN_IDENTITY
 SWIFT_MK_GENERATE_OUTPUTS := Generated
 SWIFT_MK_BUILD_PRODUCTS := "$(APP_SOURCE)/Contents/MacOS/$(APP_NAME)" "$(APP_DEST)/Contents/MacOS/$(APP_NAME)"
