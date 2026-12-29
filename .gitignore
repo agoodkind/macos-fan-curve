@@ -1,18 +1,20 @@
 # Build artifacts
 .ci/
-.make/
+/.make/
+/.derived-data/
+/dist/
 Products/
 build/
 
 # Xcode
 xcuserdata/
-*.xcodeproj
-*.xcworkspace
+/*.xcodeproj
+/*.xcworkspace
 DerivedData/
-Derived/
+/Derived/
 
 # Swift Package Manager
-.build/
+/.build/
 .swiftpm/
 Package.resolved
 !Tuist/Package.resolved
@@ -21,7 +23,7 @@ Tuist/.build/
 .DS_Store
 
 # Local configuration (developer-specific)
-Config/local.xcconfig
+/Config/local.xcconfig
 
 # Misc
 *.profraw
@@ -32,4 +34,4 @@ Config/local.xcconfig
 research/
 
 Generated/
-.config/mise/conf.d/swift-mk.toml
+/.config/mise/conf.d/swift-mk.toml

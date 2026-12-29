@@ -110,7 +110,7 @@ final class TestControlAgentSessionValidatorTests: XCTestCase {
   ) throws -> (status: Int32, errorOutput: String) {
     let process = Process()
     process.executableURL = validatorTestRepositoryURL.appendingPathComponent(
-      "Scripts/ValidateFanCurveUITestAgentSession.swift"
+      "Scripts/ValidateFanCurveUITestAgentSession/main.swift"
     )
     process.arguments = [appURL.path, expectedSessionPath]
     let errorPipe = Pipe()

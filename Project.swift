@@ -24,7 +24,7 @@ let release = Configuration.release(
 )
 
 let generatedConfigScript = TargetScript.pre(
-  path: "Scripts/GenerateConfig.swift",
+  path: "Scripts/GenerateConfig/main.swift",
   name: "Generate Config from xcconfig",
   outputPaths: [
     "$(SRCROOT)/Generated/$(TARGET_NAME)/Config.generated.swift",
@@ -44,7 +44,7 @@ let sparkleXPCPath = "\(sparkleCurrentPath)/XPCServices"
 // Keep bundle assembly declarative in Tuist and reserve scripting for Sparkle's
 // documented inside-out signing requirements.
 let signSparkleScript = TargetScript.post(
-  path: "Scripts/SignSparkle.swift",
+  path: "Scripts/SignSparkle/main.swift",
   name: "Sign Sparkle nested code",
   inputPaths: [
     "\(sparkleCurrentPath)/Updater.app",

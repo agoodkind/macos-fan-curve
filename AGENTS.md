@@ -84,7 +84,7 @@ These instructions are strict project rules for all automated coding agents work
 - Xcode builds to DerivedData and the Play button runs that copy for debugging. To debug the running app, run `make run` and attach Xcode (lldb) to the `/Applications/Fan Curve.app` process; the Debug build carries `com.apple.security.get-task-allow`, so the attach succeeds. The background agent is a separate process you attach to the same way. The privileged helper is a hardened-runtime root `LaunchDaemon` and is not a normal Xcode attach target. A Debug build launched from DerivedData does not register login items, so it cannot create a second registration path.
 - Use `make launch-agent-audit` for launch agent, login item, bundle, or install path changes.
 - Use `make run-audit` after touching `Makefile` run, install, launch, login item, or agent behavior.
-- Use `make verify` before handing off launch agent, login item, bundle, install path, or run path changes. It runs the required project-specific guard checks plus tests.
+- Run `make verify-app` for launch agent, login item, bundle, install path, or run path changes. It runs the project audits and tests.
 - Use `make test` for tests.
 - Use `make dmg` or `make release-assets` for distributable artifacts.
 - Keep derived data in `build/` and the Release staging artifact in `Products/`. `make run` deploys the Debug build to `/Applications/Fan Curve.app`.
@@ -104,10 +104,10 @@ These instructions are strict project rules for all automated coding agents work
 
 - `SMAppService.agent(plistName:)` owns login item registration. Do not manually bootstrap, bootout, kickstart, or copy launch agent plists as part of the normal `make run` path.
 - `make run` builds the Debug configuration, copies it to `/Applications/Fan Curve.app`, and opens that app. It must not copy into `~/Library/LaunchAgents` or call `launchctl`; `SMAppService` owns login-item registration.
-- The app-bundled launch agent plist is generated from `Templates/Plists/agent-launchd.plist.template` by `Scripts/generate-config.sh`; do not duplicate plist generation logic in the Makefile.
+- [GenerateConfig](Scripts/GenerateConfig/main.swift) creates the launch agent plist from the [template](Templates/Plists/agent-launchd.plist.template). Do not duplicate this logic in Make.
 - The bundled launch agent plist must use `BundleProgram` with the exact executable casing `Contents/MacOS/FanCurveAgent`.
 - If an installed app or login item is stale, fix the app bundle generation and registration flow. Do not patch a stale user-level plist as the source of truth.
-- Before changing launch agent behavior, inspect `Project.swift`, `Scripts/generate-config.sh`, `Templates/Plists/agent-launchd.plist.template`, and `Sources/Models/InstallationState.swift`.
+- Before changing launch agent behavior, inspect the generator and template, [Project.swift](Project.swift), and [InstallationState.swift](Sources/Models/InstallationState.swift).
 
 ## Common LLM Failure Paths
 
@@ -116,3 +116,11 @@ These instructions are strict project rules for all automated coding agents work
 - Do not "fix" login item issues by lowercasing executable names or by copying generated plists into user LaunchAgents.
 - Do not weaken analyzer, formatter, logging, or audit rules to make a handoff pass unless the rule is demonstrably wrong for the project and the change is explicitly called out.
 - Do not mark a speculative root cause as fact. State what was inspected, what failed, and what command proves the fix.
+
+<!-- swift-mk:begin -->
+## Build in a new worktree
+
+1. Run `make build` in the Swift project directory.
+2. If the build reports a missing setting, set it in the shell environment and rerun the command.
+3. Do not edit the [Makefile](Makefile) or skip lint to work around a missing setting.
+<!-- swift-mk:end -->
