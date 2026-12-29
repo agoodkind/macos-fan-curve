@@ -103,9 +103,9 @@ final class TestControlUITestSurfaceTests: XCTestCase {
 
   func testRunnerValidatesTheInstalledAgentSessionBeforeXCTest() throws {
     let runner = try source("Scripts/RunFanCurveUITests.sh")
-    let validator = try source("Scripts/ValidateFanCurveUITestAgentSession.swift")
+    let validator = try source("Scripts/ValidateFanCurveUITestAgentSession/main.swift")
 
-    expect(runner).to(contain("ValidateFanCurveUITestAgentSession.swift"))
+    expect(runner).to(contain("ValidateFanCurveUITestAgentSession/main.swift"))
     expect(runner).to(contain("UI_TEST_SESSION_PATH"))
     expect(validator).to(contain("Contents/Library/LaunchAgents/agent-launchd.plist"))
     expect(validator).to(contain("EnvironmentVariables"))

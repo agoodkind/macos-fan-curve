@@ -1,13 +1,20 @@
 #!/usr/bin/env swift
+//
+//  main.swift
+//  ValidateFanCurveUITestAgentSession
+//
+//  Created by Alexander Goodkind <alex@goodkind.io> on 2026-12-27.
+//  Copyright © 2026, all rights reserved.
+//
 
 import Foundation
 
 private enum AgentSessionValidationError: LocalizedError {
   case invalidArguments
+  case mismatchedSession(expected: String, actual: String)
+  case missingEnvironment(String)
   case missingPlist(String)
   case unreadablePlist(String)
-  case missingEnvironment(String)
-  case mismatchedSession(expected: String, actual: String)
 
   var errorDescription: String? {
     switch self {
@@ -23,7 +30,7 @@ private enum AgentSessionValidationError: LocalizedError {
     case .missingEnvironment(let expected):
       return
         "test-ui: canonical Background Agent plist does not define FANCURVE_TEST_CONTROL_PATH=\(expected); rebuild and install the controlled app before running UI tests"
-    case .mismatchedSession(let expected, let actual):
+    case let .mismatchedSession(expected, actual):
       return
         "test-ui: canonical Background Agent FANCURVE_TEST_CONTROL_PATH is \(actual), expected \(expected); rebuild and install the controlled app before running UI tests"
     }
@@ -40,7 +47,8 @@ private func writeStandardError(_ message: String) {
 }
 
 private func validateInstalledAgentSession(arguments: [String]) throws {
-  guard arguments.count == 3 else {
+  let argumentCount = 3
+  guard arguments.count == argumentCount else {
     throw AgentSessionValidationError.invalidArguments
   }
   let canonicalAppURL = URL(
@@ -48,7 +56,7 @@ private func validateInstalledAgentSession(arguments: [String]) throws {
     isDirectory: true
   ).standardizedFileURL
   let expectedSessionPath = URL(
-    fileURLWithPath: arguments[2],
+    fileURLWithPath: arguments[arguments.index(before: arguments.endIndex)],
     isDirectory: true
   ).standardizedFileURL.path
   let launchAgentURL = canonicalAppURL.appendingPathComponent(
@@ -59,14 +67,17 @@ private func validateInstalledAgentSession(arguments: [String]) throws {
     throw AgentSessionValidationError.missingPlist(launchAgentURL.path)
   }
   let data = try Data(contentsOf: launchAgentURL)
-  guard
-    let plist = try PropertyListSerialization.propertyList(
-      from: data,
-      options: [],
-      format: nil
-    ) as? [String: Any],
-    let environment = plist["EnvironmentVariables"] as? [String: String]
-  else {
+  struct AgentConfiguration: Decodable {
+    let environment: [String: String]
+
+    enum CodingKeys: String, CodingKey {
+      case environment = "EnvironmentVariables"
+    }
+  }
+  let environment: [String: String]
+  do {
+    environment = try PropertyListDecoder().decode(AgentConfiguration.self, from: data).environment
+  } catch {
     throw AgentSessionValidationError.unreadablePlist(launchAgentURL.path)
   }
   guard let embeddedSessionPath = environment[controlPathKey] else {
